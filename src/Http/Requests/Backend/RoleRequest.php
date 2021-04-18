@@ -12,6 +12,23 @@ class RoleRequest extends Request
 {
 
     /**
+     * @OA\Schema(
+     *   schema="RoleRequest",
+     *   @OA\Property(
+     *     property="name",
+     *     type="string",
+     *     example="Administrator"
+     *   ),
+     *   @OA\Property(
+     *     property="guard_name",
+     *     type="string",
+     *     example="web"
+     *   ),
+     *   required={"name", "guard_name"},
+     * )
+     */
+
+    /**
      * Determine if the user is authorized to make this request.
      *
      * @return bool
