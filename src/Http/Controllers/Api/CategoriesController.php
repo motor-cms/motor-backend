@@ -2,7 +2,6 @@
 
 namespace Motor\Backend\Http\Controllers\Api;
 
-use Illuminate\Http\Request;
 use Motor\Backend\Http\Controllers\ApiController;
 use Motor\Backend\Http\Requests\Backend\CategoryRequest;
 use Motor\Backend\Http\Resources\CategoryCollection;
@@ -21,18 +20,77 @@ class CategoriesController extends ApiController
     protected string $modelResource = 'category';
 
     /**
+     * @OA\Get (
+     *   tags={"CategoriesController"},
+     *   path="/api/category_trees/{category_tree}/categories",
+     *   summary="Get categories collection",
+     *   @OA\Parameter(
+     *     @OA\Schema(type="string"),
+     *     in="query",
+     *     allowReserved=true,
+     *     name="api_token",
+     *     parameter="api_token",
+     *     description="Personal api_token of the user"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category_tree",
+     *     parameter="category_tree",
+     *     description="Category tree id"
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="Success",
+     *     @OA\JsonContent(
+     *       @OA\Property(
+     *         property="data",
+     *         type="array",
+     *         @OA\Items(ref="#/components/schemas/CategoryResource")
+     *       ),
+     *       @OA\Property(
+     *         property="meta",
+     *         ref="#/components/schemas/PaginationMeta"
+     *       ),
+     *       @OA\Property(
+     *         property="links",
+     *         ref="#/components/schemas/PaginationLinks"
+     *       ),
+     *       @OA\Property(
+     *         property="message",
+     *         type="string",
+     *         example="Collection read"
+     *       )
+     *     )
+     *   ),
+     *   @OA\Response(
+     *     response="403",
+     *     description="Access denied",
+     *     @OA\JsonContent(ref="#/components/schemas/AccessDenied"),
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Category tree not found",
+     *     @OA\JsonContent(ref="#/components/schemas/NotFound"),
+     *   )
+     * )
+     *
      * Display a listing of the resource.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return \Motor\Backend\Http\Resources\CategoryCollection
+     * @param \Motor\Backend\Models\Category $categoryTree
+     * @return \Illuminate\Http\JsonResponse|\Motor\Backend\Http\Resources\CategoryCollection
      */
-    public function index(Request $request)
+    public function index(Category $categoryTree)
     {
         $service = CategoryService::collection();
 
+        if (! is_null($categoryTree->parent_id)) {
+            return response()->json(['message' => 'Category tree not found'], 404);
+        }
+
         $filter = $service->getFilter();
         $filter->add(new WhereRenderer('scope'))
-               ->setValue($request->get('scope'));
+               ->setValue($categoryTree->scope);
         $filter->add(new WhereRenderer('parent_id'))
                ->setOperator('!=')
                ->setAllowNull(true)
@@ -44,6 +102,56 @@ class CategoriesController extends ApiController
     }
 
     /**
+     * @OA\Post (
+     *   tags={"CategoriesController"},
+     *   path="/api/category_trees/{category_tree}/categories",
+     *   summary="Create new category",
+     *   @OA\RequestBody(
+     *     @OA\JsonContent(ref="#/components/schemas/CategoryRequest")
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="string"),
+     *     in="query",
+     *     allowReserved=true,
+     *     name="api_token",
+     *     parameter="api_token",
+     *     description="Personal api_token of the user"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category_tree",
+     *     parameter="category_tree",
+     *     description="Category tree id"
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="Success",
+     *     @OA\JsonContent(
+     *       @OA\Property(
+     *         property="data",
+     *         type="object",
+     *         ref="#/components/schemas/CategoryResource"
+     *       ),
+     *       @OA\Property(
+     *         property="message",
+     *         type="string",
+     *         example="Category created"
+     *       )
+     *     )
+     *   ),
+     *   @OA\Response(
+     *     response="403",
+     *     description="Access denied",
+     *     @OA\JsonContent(ref="#/components/schemas/AccessDenied"),
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Not found",
+     *     @OA\JsonContent(ref="#/components/schemas/NotFound"),
+     *   )
+     * )
+     *
      * Store a newly created resource in storage.
      *
      * @param \Motor\Backend\Http\Requests\Backend\CategoryRequest $request
@@ -60,6 +168,60 @@ class CategoriesController extends ApiController
     }
 
     /**
+     * @OA\Get (
+     *   tags={"CategoriesController"},
+     *   path="/api/category_trees/{category_tree}/categories/{category}",
+     *   summary="Get single category",
+     *   @OA\Parameter(
+     *     @OA\Schema(type="string"),
+     *     in="query",
+     *     allowReserved=true,
+     *     name="api_token",
+     *     parameter="api_token",
+     *     description="Personal api_token of the user"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category_tree",
+     *     parameter="category_tree",
+     *     description="Category tree id"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category",
+     *     parameter="category",
+     *     description="Category id"
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="Success",
+     *     @OA\JsonContent(
+     *       @OA\Property(
+     *         property="data",
+     *         type="object",
+     *         ref="#/components/schemas/CategoryResource"
+     *       ),
+     *       @OA\Property(
+     *         property="message",
+     *         type="string",
+     *         example="Category tree read"
+     *       )
+     *     )
+     *   ),
+     *   @OA\Response(
+     *     response="403",
+     *     description="Access denied",
+     *     @OA\JsonContent(ref="#/components/schemas/AccessDenied"),
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Not found",
+     *     @OA\JsonContent(ref="#/components/schemas/NotFound"),
+     *   )
+     * )
+     *
      * Display the specified resource.
      *
      * @param \Motor\Backend\Models\Category $record
@@ -74,6 +236,63 @@ class CategoriesController extends ApiController
     }
 
     /**
+     * @OA\Put (
+     *   tags={"CategoriesController"},
+     *   path="/api/category_trees/{category_tree}/categories/{category}",
+     *   summary="Update an existing category",
+     *   @OA\RequestBody(
+     *     @OA\JsonContent(ref="#/components/schemas/CategoryRequest")
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="string"),
+     *     in="query",
+     *     allowReserved=true,
+     *     name="api_token",
+     *     parameter="api_token",
+     *     description="Personal api_token of the user"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category_tree",
+     *     parameter="category_tree",
+     *     description="Category tree id"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category",
+     *     parameter="category",
+     *     description="Category id"
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="Success",
+     *     @OA\JsonContent(
+     *       @OA\Property(
+     *         property="data",
+     *         type="object",
+     *         ref="#/components/schemas/CategoryResource"
+     *       ),
+     *       @OA\Property(
+     *         property="message",
+     *         type="string",
+     *         example="Category updated"
+     *       )
+     *     )
+     *   ),
+     *   @OA\Response(
+     *     response="403",
+     *     description="Access denied",
+     *     @OA\JsonContent(ref="#/components/schemas/AccessDenied"),
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Not found",
+     *     @OA\JsonContent(ref="#/components/schemas/NotFound"),
+     *   )
+     * )
+     *
      * Update the specified resource in storage.
      *
      * @param \Motor\Backend\Http\Requests\Backend\CategoryRequest $request
@@ -89,6 +308,66 @@ class CategoriesController extends ApiController
     }
 
     /**
+     * @OA\Delete (
+     *   tags={"CategoriesController"},
+     *   path="/api/category_trees/{category_tree}/categories/{category}",
+     *   summary="Delete a category",
+     *   @OA\Parameter(
+     *     @OA\Schema(type="string"),
+     *     in="query",
+     *     allowReserved=true,
+     *     name="api_token",
+     *     parameter="api_token",
+     *     description="Personal api_token of the user"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category_tree",
+     *     parameter="category_tree",
+     *     description="Category tree id"
+     *   ),
+     *   @OA\Parameter(
+     *     @OA\Schema(type="integer"),
+     *     in="path",
+     *     name="category",
+     *     parameter="category",
+     *     description="Category id"
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="Success",
+     *     @OA\JsonContent(
+     *       @OA\Property(
+     *         property="message",
+     *         type="string",
+     *         example="Category deleted"
+     *       )
+     *     )
+     *   ),
+     *   @OA\Response(
+     *     response="403",
+     *     description="Access denied",
+     *     @OA\JsonContent(ref="#/components/schemas/AccessDenied"),
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Not found",
+     *     @OA\JsonContent(ref="#/components/schemas/NotFound"),
+     *   ),
+     *   @OA\Response(
+     *     response="400",
+     *     description="Bad request",
+     *     @OA\JsonContent(
+     *       @OA\Property(
+     *         property="message",
+     *         type="string",
+     *         example="Problem deleting category"
+     *       )
+     *     )
+     *   )
+     * )
+     *
      * Remove the specified resource from storage.
      *
      * @param \Motor\Backend\Models\Category $record
