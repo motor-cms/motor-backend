@@ -12,29 +12,25 @@
     }
   ],
   "require": {
-    "php": "^8.1",
-
-    "motor-cms/motor-core": "^1.2",
-
-    "tightenco/ziggy": "^1.0",
+    "php": "^8.3",
+    "motor-cms/motor-core": "dev-smartkis_only",
+    "tightenco/ziggy": "^2.6",
     "php-console/php-console": "^3.1",
     "guzzlehttp/guzzle": "^7.0",
     "laracasts/flash": "^3.0",
     "spatie/laravel-html": "^3.5",
     "spatie/laravel-fractal": "^6.0",
-    "league/glide-laravel": "^1.0",
     "lavary/laravel-menu": "^1.8",
     "wildside/userstamps": "^4.0",
-    "symfony/intl": "^6.0",
-    "kris/laravel-form-builder": "^1.40",
-    "spatie/laravel-medialibrary": "^10.0",
-    "spatie/laravel-permission": "^5.0",
-    "kalnoy/nestedset": "^6.0",
-    "librenms/laravel-vue-i18n-generator": "dev-master",
-    "laravel/horizon": "^5.0",
+    "symfony/intl": "^7.0",
+    "kris/laravel-form-builder": "^1.55",
+    "spatie/laravel-medialibrary": "^11.0",
+    "spatie/laravel-permission": "^7.4",
+    "kalnoy/nestedset": "^7.0",
+    "laravel/horizon": "^5.46",
     "laravel/ui": "^4.0",
-    "darkaonline/l5-swagger": "^8.0",
-    "symfony/mailgun-mailer": "^6.0"
+    "darkaonline/l5-swagger": "^11.0",
+    "symfony/mailgun-mailer": "^7.0"
   },
   "require-dev": {
     "barryvdh/laravel-ide-helper": "^2.9",
